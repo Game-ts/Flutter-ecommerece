@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/header_section.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/category_section.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/product_grid.dart';
-import 'package:fake_store_app/features/home/presentation/widgets/bottom_nav_bar.dart';
 import 'package:fake_store_app/features/home/presentation/providers/product_provider.dart';
 import 'package:fake_store_app/features/home/presentation/providers/search_provider.dart';
 import 'package:fake_store_app/core/constants/app_colors.dart';
@@ -17,7 +16,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
-  int _currentNavIndex = 0;
 
   @override
   void dispose() {
@@ -29,7 +27,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(allProductsProvider);
     ref.invalidate(categoriesProvider);
     ref.invalidate(filteredProductsProvider);
-    // Wait a bit for data to refresh
     await Future.delayed(const Duration(milliseconds: 500));
   }
 
@@ -56,14 +53,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const ProductGrid(),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavBar(
-        currentIndex: _currentNavIndex,
-        onTap: (index) {
-          setState(() {
-            _currentNavIndex = index;
-          });
-        },
       ),
     );
   }

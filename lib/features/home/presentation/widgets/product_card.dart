@@ -46,19 +46,22 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
                 padding: const EdgeInsets.all(16),
-                child: CachedNetworkImage(
-                  imageUrl: product.image,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accentBlue,
+                child: Hero(
+                  tag: 'product-image-${product.id}',
+                  child: CachedNetworkImage(
+                    imageUrl: product.image,
+                    fit: BoxFit.contain,
+                    placeholder: (context, url) => const Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accentBlue,
+                      ),
                     ),
-                  ),
-                  errorWidget: (context, url, error) => const Icon(
-                    Icons.image_not_supported_outlined,
-                    color: AppColors.textSecondary,
-                    size: 40,
+                    errorWidget: (context, url, error) => const Icon(
+                      Icons.image_not_supported_outlined,
+                      color: AppColors.textSecondary,
+                      size: 40,
+                    ),
                   ),
                 ),
               ),

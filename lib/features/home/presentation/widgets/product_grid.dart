@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fake_store_app/core/constants/app_colors.dart';
 import 'package:fake_store_app/features/home/presentation/providers/search_provider.dart';
 import 'package:fake_store_app/features/home/presentation/providers/cart_provider.dart';
+import 'package:fake_store_app/features/home/presentation/screens/product_detail_screen.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/product_card.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/shimmer_loading.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -73,7 +74,12 @@ class ProductGrid extends ConsumerWidget {
                     return ProductCard(
                       product: product,
                       onTap: () {
-                        // Navigate to product detail (to be implemented)
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ProductDetailScreen(product: product),
+                          ),
+                        );
                       },
                       onAddToCart: () {
                         ref.read(cartProvider.notifier).addToCart(product);
@@ -146,7 +152,6 @@ class ProductGrid extends ConsumerWidget {
             ),
           ),
         ),
-        // Bottom padding for scrolling past bottom nav
         const SliverToBoxAdapter(
           child: SizedBox(height: 16),
         ),
