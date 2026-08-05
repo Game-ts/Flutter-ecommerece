@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/header_section.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/category_section.dart';
-import 'package:fake_store_app/features/home/presentation/widgets/trending_section.dart';
 import 'package:fake_store_app/features/home/presentation/widgets/product_grid.dart';
 import 'package:fake_store_app/features/home/presentation/providers/product_provider.dart';
 import 'package:fake_store_app/features/home/presentation/providers/search_provider.dart';
@@ -50,9 +49,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SliverToBoxAdapter(
               child: CategorySection(),
-            ),
-            const SliverToBoxAdapter(
-              child: TrendingSection(),
             ),
             const ProductGrid(),
           ],
