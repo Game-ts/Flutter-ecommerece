@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fake_store_app/core/constants/app_colors.dart';
+import 'package:fake_store_app/features/auth/presentation/screens/login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -221,7 +222,47 @@ class ProfileScreen extends StatelessWidget {
                         label: 'USERNAME',
                         value: 'johnd',
                       ),
+                      Container(height: 1, color: AppColors.divider),
+                      _buildInfoRow(
+                        icon: Icons.vpn_key_outlined,
+                        iconColor: AppColors.ratingGold,
+                        label: 'USER ID',
+                        value: '#1',
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: AppColors.badgeRed,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: Text(
+                        'SIGN OUT',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.badgeRed,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 80),
                 ],
