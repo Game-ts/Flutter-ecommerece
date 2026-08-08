@@ -16,15 +16,14 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
-  int _currentIndex = 0;
-
   @override
   Widget build(BuildContext context) {
     final cartCount = ref.watch(cartItemCountProvider);
+    final currentIndex = ref.watch(currentTabProvider);
     
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
+        index: currentIndex,
         children: const [
           HomeScreen(),
           CartScreen(),
@@ -39,8 +38,8 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ),
         child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
+          currentIndex: currentIndex,
+          onTap: (index) => ref.read(currentTabProvider.notifier).setTab(index),
           backgroundColor: Colors.white,
           elevation: 0,
           type: BottomNavigationBarType.fixed,

@@ -87,8 +87,55 @@ class CartNotifier extends Notifier<List<CartItem>> {
   }
 }
 
+class CartMessageNotifier extends Notifier<String?> {
+  static const _cartMessageKey = 'fake_store_cart_message';
+
+  @override
+  String? build() {
+    _loadMessage();
+    return null;
+  }
+
+  Future<void> _loadMessage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedMessage = prefs.getString(_cartMessageKey);
+      state = savedMessage?.isNotEmpty == true ? savedMessage : null;
+    } catch (_) {
+      state = null;
+    }
+  }
+
+  Future<void> _saveMessage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (state != null && state!.isNotEmpty) {
+        await prefs.setString(_cartMessageKey, state!);
+      } else {
+        await prefs.remove(_cartMessageKey);
+      }
+    } catch (_) {
+      // Ignore save errors
+    }
+  }
+
+  void setMessage(String? value) {
+    state = value?.trim().isEmpty == true ? null : value;
+    _saveMessage();
+  }
+
+  void clearMessage() {
+    state = null;
+    _saveMessage();
+  }
+}
+
 final cartProvider = NotifierProvider<CartNotifier, List<CartItem>>(
   CartNotifier.new,
+);
+
+final cartMessageProvider = NotifierProvider<CartMessageNotifier, String?>(
+  CartMessageNotifier.new,
 );
 
 // Cart count provider
@@ -102,3 +149,31 @@ final cartTotalPriceProvider = Provider<double>((ref) {
   final cart = ref.watch(cartProvider);
   return cart.fold(0.0, (sum, item) => sum + item.totalPrice);
 });
+
+// Provider to track if an order was just successfully placed
+class OrderPlacedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setPlaced(bool value) {
+    state = value;
+  }
+}
+
+final orderPlacedProvider = NotifierProvider<OrderPlacedNotifier, bool>(
+  OrderPlacedNotifier.new,
+);
+
+// Provider to track and control the active tab in MainShell
+class CurrentTabNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void setTab(int index) {
+    state = index;
+  }
+}
+
+final currentTabProvider = NotifierProvider<CurrentTabNotifier, int>(
+  CurrentTabNotifier.new,
+);

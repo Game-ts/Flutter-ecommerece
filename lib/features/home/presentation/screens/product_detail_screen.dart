@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fake_store_app/features/home/data/models/product_model.dart';
-import 'package:fake_store_app/features/home/presentation/providers/cart_provider.dart';
 import 'package:fake_store_app/core/constants/app_colors.dart';
+import 'package:fake_store_app/features/cart/presentation/screens/checkout_screen.dart';
 
-class ProductDetailScreen extends ConsumerWidget {
+class ProductDetailScreen extends ConsumerStatefulWidget {
   final Product product;
 
   const ProductDetailScreen({
@@ -15,7 +15,34 @@ class ProductDetailScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
+  String _selectedSize = 'M';
+  Color _selectedColor = const Color(0xFFEF4444); // Red by default
+
+  final List<String> _sizes = ['S', 'M', 'L', 'XL'];
+  
+  // Define available colors and their names
+  final List<Map<String, dynamic>> _colors = [
+    {'color': const Color(0xFFEF4444), 'name': 'Red'},
+    {'color': const Color(0xFF3B82F6), 'name': 'Blue'},
+    {'color': const Color(0xFF0F172A), 'name': 'Black'},
+  ];
+
+  String _getColorName(Color color) {
+    for (var item in _colors) {
+      if (item['color'] == color) {
+        return item['name'] as String;
+      }
+    }
+    return 'Red';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       body: Column(
@@ -124,6 +151,114 @@ class ProductDetailScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                        
+                        const SizedBox(height: 24),
+                        
+                        // Select Size section
+                        Text(
+                          'SELECT SIZE',
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: _sizes.map((size) {
+                            final isSelected = _selectedSize == size;
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _selectedSize = size;
+                                });
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 12),
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: isSelected ? AppColors.primaryDark : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isSelected ? AppColors.primaryDark : AppColors.divider,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    size,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected ? Colors.white : AppColors.primaryDark,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        
+                        const SizedBox(height: 20),
+                        
+                        // Select Color section
+                        Text(
+                          'SELECT COLOR',
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: _colors.map((colorMap) {
+                            final Color color = colorMap['color'] as Color;
+                            final isSelected = _selectedColor == color;
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _selectedColor = color;
+                                });
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 16),
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                  border: isSelected
+                                      ? Border.all(
+                                          color: Colors.white,
+                                          width: 3,
+                                        )
+                                      : Border.all(
+                                          color: Colors.transparent,
+                                          width: 3,
+                                        ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.15),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                    if (isSelected)
+                                      BoxShadow(
+                                        color: color.withValues(alpha: 0.4),
+                                        blurRadius: 8,
+                                        spreadRadius: 2,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        
                         const SizedBox(height: 24),
                         Text(
                           'DESCRIPTION',
@@ -176,17 +311,16 @@ class ProductDetailScreen extends ConsumerWidget {
                     elevation: 0,
                   ),
                   onPressed: () {
-                    ref.read(cartProvider.notifier).addToCart(product);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Added to cart!',
-                          style: GoogleFonts.poppins(),
+                    // Navigate to CheckoutScreen instead of adding to cart and popping
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => CheckoutScreen(
+                          product: product,
+                          selectedSize: _selectedSize,
+                          selectedColorName: _getColorName(_selectedColor),
                         ),
-                        backgroundColor: AppColors.primaryDark,
                       ),
                     );
-                    Navigator.pop(context);
                   },
                   child: Text(
                     'ADD TO CART',

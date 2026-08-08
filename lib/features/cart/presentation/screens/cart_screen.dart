@@ -4,14 +4,44 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fake_store_app/features/home/presentation/providers/cart_provider.dart';
 import 'package:fake_store_app/core/constants/app_colors.dart';
+import 'package:fake_store_app/features/cart/presentation/screens/checkout_screen.dart';
 
-class CartScreen extends ConsumerWidget {
+class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen> {
+  late final TextEditingController _messageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageController = TextEditingController(
+      text: ref.read(cartMessageProvider) ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<String?>(cartMessageProvider, (previous, next) {
+      final nextText = next ?? '';
+      if (_messageController.text != nextText) {
+        _messageController.text = nextText;
+      }
+    });
+    
     final cartItems = ref.watch(cartProvider);
     final totalPrice = ref.watch(cartTotalPriceProvider);
+    final orderPlaced = ref.watch(orderPlacedProvider);
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -53,33 +83,80 @@ class CartScreen extends ConsumerWidget {
           Expanded(
             child: cartItems.isEmpty
                 ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.shopping_bag_outlined,
-                          size: 64,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Your cart is empty',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryDark,
+                    child: orderPlaced
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  size: 72,
+                                  color: Colors.green,
+                                ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  'Your cart is empty!\nOrder placed successfully 🎉',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryDark,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryDark,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                    elevation: 0,
+                                  ),
+                                  onPressed: () {
+                                    ref.read(orderPlacedProvider.notifier).setPlaced(false);
+                                    ref.read(currentTabProvider.notifier).setTab(0); // Go to Home (Shop) tab
+                                  },
+                                  child: Text(
+                                    'Continue Shopping',
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.shopping_bag_outlined,
+                                size: 64,
+                                color: AppColors.textSecondary,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Your cart is empty',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primaryDark,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Add some products to get started',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Add some products to get started',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -226,6 +303,38 @@ class CartScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Add a note to shopper',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _messageController,
+                      onChanged: (value) {
+                        ref.read(cartMessageProvider.notifier).setMessage(value);
+                      },
+                      maxLines: 3,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: 'Add a message for the shopper...',
+                        hintStyle: GoogleFonts.poppins(color: AppColors.searchHint),
+                        filled: true,
+                        fillColor: AppColors.lightGrey,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.primaryDark),
+                    ),
+                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -260,7 +369,13 @@ class CartScreen extends ConsumerWidget {
                           elevation: 0,
                         ),
                         onPressed: () {
-                          // Checkout action
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CheckoutScreen(
+                                customTotalPrice: totalPrice,
+                              ),
+                            ),
+                          );
                         },
                         child: Text(
                           'CHECKOUT',

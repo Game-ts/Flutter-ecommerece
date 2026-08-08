@@ -18,7 +18,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _rememberMe = true;
-  bool _isLoading = false;
+  
+  // Custom interactive movable text coordinates
+  double _textLeft = 55.0;
+  double _textTop = 175.0;
 
   @override
   void dispose() {
@@ -27,32 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate quick auth response
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (!mounted) return;
-
+  void _handleSignIn() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const MainShell()),
-    );
-  }
-
-  void _autofillDemoUser() {
-    setState(() {
-      _usernameController.text = 'johnd';
-      _passwordController.text = 'm38rmF\$';
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Autofilled demo account details'),
-        duration: Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating,
-      ),
     );
   }
 
@@ -62,28 +42,62 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.primaryDark,
       body: Stack(
         children: [
-          // Background ambient glows for shopping aesthetic
-          Positioned(
-            top: -100,
-            right: -100,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.accentBlue.withValues(alpha: 0.25),
+          // Background fashion image with interactive touch detection
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (details) {
+                setState(() {
+                  _textLeft = details.localPosition.dx;
+                  _textTop = details.localPosition.dy;
+                });
+              },
+              onPanUpdate: (details) {
+                setState(() {
+                  _textLeft = details.localPosition.dx;
+                  _textTop = details.localPosition.dy;
+                });
+              },
+              child: Image.asset(
+                'assets/images/fashion_bg.jpg',
+                fit: BoxFit.cover,
               ),
             ),
           ),
-          Positioned(
-            bottom: -80,
-            left: -80,
+          
+          Positioned.fill(
             child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.ratingGold.withValues(alpha: 0.15),
+              color: Colors.black.withValues(alpha: 0.65),
+            ),
+          ),
+
+          // Movable text widget interacting with user tap/touch position
+          Positioned(
+            left: _textLeft,
+            top: _textTop,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'The place you trust, redefined.',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ratingGold,
+                    letterSpacing: 0.5,
+                    shadows: const [
+                      Shadow(
+                        color: Colors.black,
+                        blurRadius: 4,
+                        offset: Offset(1, 1),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -131,16 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               letterSpacing: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Premium shopping, redefined',
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.ratingGold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
+                          const SizedBox(height: 38),
                         ],
                       ),
                     ),
@@ -159,44 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 32),
-
-                    // Quick autofill chip
-                    GestureDetector(
-                      onTap: _autofillDemoUser,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: AppColors.accentBlue.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.accentBlue.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.touch_app_outlined,
-                              color: AppColors.accentBlue,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Use Demo Account (johnd)',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 28),
 
                     // Username Input
                     Text(
@@ -361,9 +329,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 24),
 
-                    // Sign In Button
                     ElevatedButton(
-                      onPressed: _isLoading ? null : _handleSignIn,
+                      onPressed: _handleSignIn,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.ratingGold,
                         foregroundColor: AppColors.primaryDark,
@@ -373,24 +340,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         elevation: 4,
                       ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: AppColors.primaryDark,
-                              ),
-                            )
-                          : Text(
-                              'SIGN IN',
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
+                      child: Text(
+                        'SIGN IN',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryDark,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                     ),
 
                     const SizedBox(height: 28),
